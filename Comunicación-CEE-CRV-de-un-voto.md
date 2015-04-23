@@ -25,7 +25,7 @@ private String firma(PrivateKey privateKey, Votacion votacion, CEE cee, Sector s
 			
 	Signature signature = Signature.getInstance("SHA512withRSA");
 	signature.initSign(privateKey);
-	signature.update(buffer);
+	signature.update(buffer.array());
 	return Base64.encodeBase64String(signature.sign()); // la firma se codifica en base64
 }
 ```
@@ -34,7 +34,7 @@ private String firma(PrivateKey privateKey, Votacion votacion, CEE cee, Sector s
 ```java
 private Long generarNonce() throws NoSuchAlgorithmException
 {
-	SecureRandom sr = SecureRandom.getInstance("NativePRNG");
+	SecureRandom sr = SecureRandom.getInstance("SHA1PRNG");
 	return sr.nextLong();
 }
 ```
