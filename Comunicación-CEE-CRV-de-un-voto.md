@@ -38,3 +38,64 @@ private Long generarNonce() throws NoSuchAlgorithmException
 	return sr.nextLong();
 }
 ```
+
+## Ejemplo de código de envío
+
+```java
+/**
+ * Realiza una petición HTTP POST al CRV con el voto emitido
+ * @param voto emitido por el CEE y firmado
+ * @return si la operación tiene éxito
+ */
+public boolean enviarVoto(Voto voto)
+{
+    try 
+    {
+        String encodedData = "";
+        encodedData = "id_votacion=" + URLEncoder.encode(String.valueOf(voto.votacion().id().getId()), "UTF-8");
+        encodedData += "&id_cee=" + URLEncoder.encode(String.valueOf(voto.cee().id().getId()), "UTF-8");
+        encodedData += "&id_sector=" + URLEncoder.encode(String.valueOf(voto.sector().id().getId()), "UTF-8");
+        encodedData += "&id_candidato=" + URLEncoder.encode(String.valueOf(voto.candidato().id().getId()), "UTF-8");
+        encodedData += "&timestamp=" + URLEncoder.encode(String.valueOf(voto.timestampEmitido()), "UTF-8");
+        encodedData += "&nonce=" + URLEncoder.encode(String.valueOf(voto.nonce()), "UTF-8");
+        encodedData += "&firma=" + URLEncoder.encode(voto.firma(), "UTF-8");
+        
+        URL url = new URL("http://" + hostname + ":" + port + "/voto");
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setDoOutput(true);
+        connection.setRequestMethod("POST");
+        connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+        connection.setRequestProperty("Content-Length", String.valueOf(encodedData.length()));
+
+        OutputStreamWriter writer = new OutputStreamWriter(connection.getOutputStream());
+        writer.write(encodedData);
+        writer.close();
+
+        if (connection.getResponseCode() == HttpURLConnection.HTTP_OK) 
+        {
+            // OK
+            return true;
+        } 
+        else 
+        {
+            // Server returned HTTP error code.
+            return false;
+        }
+    } 
+    catch (MalformedURLException e) 
+    {
+        e.printStackTrace();
+        return false;
+    } 
+    catch (UnsupportedEncodingException e)
+    {
+        e.printStackTrace();
+        return false;
+    }
+    catch (IOException e) 
+    {
+        e.printStackTrace();
+        return false;
+    }
+}
+```
